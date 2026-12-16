@@ -15,7 +15,19 @@ class FeedbackController extends Controller
     ): View|RedirectResponse {
 
         if ($request->isMethod('POST')) {
-            $service->create($request->validated());
+
+            if (!auth()->check()) {
+                return redirect()->route('login');
+            }
+
+            $user = auth()->user();
+
+            $service->create([
+                'user_id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'message' => $request->validated('message'),
+            ]);
 
             return redirect()
                 ->route('feedback.index')

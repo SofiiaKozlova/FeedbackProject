@@ -3,7 +3,7 @@
 namespace App\Services;
 
 use App\Models\Feedback;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class FeedbackService
 {
@@ -12,12 +12,12 @@ class FeedbackService
         return Feedback::query()->create($data);
     }
 
-    public function latest(int $limit = 10): Collection
+    public function latest(int $limit = 10): LengthAwarePaginator
     {
         return Feedback::query()
+            ->with('user')
             ->orderByDesc('created_at')
             ->orderByDesc('id')
-            ->limit($limit)
-            ->get();
+            ->paginate($limit);
     }
 }
